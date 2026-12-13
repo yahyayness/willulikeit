@@ -12,6 +12,7 @@
 // ---------------------------------------------------------------------------
 
 import { canonicalAttr } from "./vocab";
+import { evaluationRecords, versionStatus } from "../vendor/ajx-core/index.js";
 import type { SensoryKind, SensoryProfile, SensoryValue } from "./types";
 
 export interface Mp6ParseResult {
@@ -92,6 +93,10 @@ export function parseMp6(text: string, fileName?: string, evaluationIndex = 0): 
     }
     warnings.push('Missing "magic": "AJX-MP6" — read defensively. Run it through validate.mp6.app.');
   }
+  // Gate 2: a newer MP6 version is read defensively and SAID so (never silently)
+  if (data.mp6_version != null && versionStatus("mp6", String(data.mp6_version)) === "newer") {
+    warnings.push(`This MP6 declares version ${data.mp6_version}, newer than the reader (0.1) — read defensively. Check it at validate.mp6.app.`);
+  }
   const evals: any[] = Array.isArray(data.evaluations) ? data.evaluations : [];
   if (!evals.length) return { ok: false, error: "The MP6 file has no evaluations — there is no sensory profile to compare against.", warnings, evaluations: [] };
 
@@ -158,6 +163,16 @@ export function parseMp6(text: string, fileName?: string, evaluationIndex = 0): 
   if (Array.isArray(ev?.results)) {
     for (const r of ev.results) {
       if (isObj(r) && typeof r.attribute === "string") ingest(typeof r.dimension === "string" ? r.dimension : undefined, r.attribute, r.value ?? r);
+    }
+  }
+  // AJX Studios Gate 2 (AJX-P0-009): MP6 Recorder ≥ v0.2.2.2 writes `results` as a
+  // nested Studio map and keeps per-attribute records in `result_records`. Read
+  // them through the shared ajx-core adapter ONLY when the historical shapes
+  // above yielded nothing, so every file that already worked reads identically
+  // (frozen fits and hashes are unaffected).
+  if (!Object.keys(values).length && !unmapped.length) {
+    for (const r of evaluationRecords(ev, { order: ["result_records", "results_map"], includeNonNumeric: true })) {
+      ingest(r.dimension ?? undefined, r.attribute, r.value === null ? null : r.scale ? { value: r.value, scale: r.scale } : r.value);
     }
   }
   if (!Object.keys(values).length && !unmapped.length) {

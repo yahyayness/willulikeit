@@ -13,5 +13,12 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+  <!-- Vercel Web Analytics (cookieless, production only). Privacy filter: only the page path plus lang / utm_* tags are sent;
+       file URLs, query data and #fragments never leave the browser. -->
+  <script>
+  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+  window.va('beforeSend',function(e){try{var u=new URL(e.url),k=new URLSearchParams();['lang','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(n){var v=u.searchParams.get(n);if(v)k.set(n,v.slice(0,100));});u.search=k.toString();u.hash='';e.url=u.toString();return e;}catch(_){return null;}});
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>
