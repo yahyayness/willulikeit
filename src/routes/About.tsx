@@ -90,7 +90,7 @@ coverage = |C| / |attributes you care about|`}</pre>
       <section className="block">
         <h3>Privacy</h3>
         <p className="small">
-          No account, no server for your data. Only anonymous aggregate usage counts are sent (event type and file format, e.g. “a prediction was completed”, “a JSON file was exported”) — never your profiles, predictions, outcomes or files, and nothing if your browser sends Global Privacy Control or Do Not Track. Profiles, predictions and outcomes are stored in this browser's local storage; files you drop are read locally and never uploaded. The FEELLLM brief is generated on your device — you choose where to paste it. Export or delete everything from the{" "}
+          No account, no server for your data. Only anonymous statistics are collected: cookieless page-view counts (Vercel Web Analytics) and aggregate usage counts (event type and file format, e.g. “a prediction was completed”, “a JSON file was exported”) — never your profiles, predictions, outcomes or files, and nothing if your browser sends Global Privacy Control or Do Not Track. Profiles, predictions and outcomes are stored in this browser's local storage; files you drop are read locally and never uploaded. The FEELLLM brief is generated on your device — you choose where to paste it. Export or delete everything from the{" "}
           <a href="#/log">Log</a>.
         </p>
       </section>

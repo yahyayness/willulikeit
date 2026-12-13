@@ -128,7 +128,7 @@ export function Log() {
         <details className="adv">
           <summary>Local data · reset</summary>
           <p className="small">
-            Profiles, predictions and outcomes stay in this browser's local storage unless you explicitly export or open an external linked tool. The app has no backend for your data; it only sends anonymous aggregate usage counts (event type and file format — never your profiles, predictions, outcomes or files) to the Life-X Measurement Collector, and nothing at all if your browser sends Global Privacy Control or Do Not Track. Export before clearing if you want to keep them.
+            Profiles, predictions and outcomes stay in this browser's local storage unless you explicitly export or open an external linked tool. The app has no backend for your data; it only sends cookieless page-view statistics (Vercel Web Analytics) and anonymous aggregate usage counts (event type and file format — never your profiles, predictions, outcomes or files) to the Life-X Measurement Collector, and nothing at all if your browser sends Global Privacy Control or Do Not Track. Export before clearing if you want to keep them.
           </p>
           {!confirmClear ? (
             <button className="btn sm ghost" onClick={() => setConfirmClear(true)}>
