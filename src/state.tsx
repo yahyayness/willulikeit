@@ -4,6 +4,7 @@ import { parseMp6, type Mp6ParseResult } from "./lib/mp6";
 import { parseJrf, type JrfParseResult } from "./lib/jrf";
 import { sha256, uid } from "./lib/hash";
 import type { UserPreference, UserProfile } from "./lib/types";
+import { lxmc, formatOf } from "./lib/lxmc";
 
 export const store = new WulitStore(browserKV());
 
@@ -144,6 +145,7 @@ export function ensureDemoProfile(): UserProfile {
 }
 
 export function downloadText(name: string, text: string, type = "text/markdown") {
+  lxmc.exported(formatOf(type));   // aggregate count of user-initiated downloads (format category only)
   const blob = new Blob([text], { type: `${type};charset=utf-8` });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

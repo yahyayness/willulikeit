@@ -1,6 +1,7 @@
 import { freezePrediction } from "./lib/predict";
 import { ingredientProxy } from "./lib/jrf";
 import { uid } from "./lib/hash";
+import { lxmc } from "./lib/lxmc";
 import type { FitResult, JrfSummary, SensoryProfile, UserProfile } from "./lib/types";
 import { store, ensureDemoProfile, fetchSample, loadMp6Text, loadJrfText, type Draft } from "./state";
 
@@ -41,6 +42,7 @@ export async function predictFor(profiles: UserProfile[], sensory: SensoryProfil
   const fits: FitResult[] = [];
   for (const p of profiles) fits.push(await freezePrediction({ profile: p, sensory, jrf, batchId, context }));
   store.addPredictions(fits);
+  lxmc.completed({ idem: batchId });   // successful prediction batch (aggregate count only)
   return batchId;
 }
 

@@ -6,6 +6,7 @@ import { attrLabel } from "../lib/vocab";
 import { SAMPLES } from "../actions";
 import { FLOTILLA } from "../versions";
 import type { Outcome } from "../lib/types";
+import { lxmc } from "../lib/lxmc";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
@@ -40,6 +41,7 @@ export function After({ fitId }: { fitId?: string }) {
     if (!hedonic) return;
     const o = buildOutcome({ fit, hedonic, sensoryMatch: match, mostDifferent: diff || undefined, notes, observed: obsOk ? { profile: obsOk, hash: obs!.hash } : undefined });
     store.addOutcome(o);
+    lxmc.evaluation({ idem: o.id });   // outcome recorded (aggregate count only)
     setAgain(false);
     setHedonic(undefined);
     setObs(undefined);

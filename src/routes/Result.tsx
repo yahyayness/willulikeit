@@ -7,6 +7,7 @@ import { attrLabel } from "../lib/vocab";
 import { buildBrief, briefFileName, QUESTIONS, type BriefQuestion } from "../lib/brief";
 import { FLOTILLA } from "../versions";
 import type { FitResult, JrfSummary } from "../lib/types";
+import { lxmc } from "../lib/lxmc";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
@@ -255,6 +256,7 @@ function BriefPanel({ fits, focus, jrf }: { fits: FitResult[]; focus: FitResult;
           className="btn primary"
           onClick={async () => {
             const ok = await copyText(md);
+            if (ok) lxmc.report("txt");   // FEELLLM brief produced and copied (aggregate count only)
             toast(ok ? <span>Brief copied — paste it into <b>FEELLLM</b> or any LLM</span> : "Copy failed — use Download instead");
           }}
         >
