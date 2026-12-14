@@ -5,6 +5,7 @@ import { parseJrf, type JrfParseResult } from "./lib/jrf";
 import { sha256, uid } from "./lib/hash";
 import type { UserPreference, UserProfile } from "./lib/types";
 import { lxmc, formatOf } from "./lib/lxmc";
+import { toEvents } from "./lib/evidence";
 
 export const store = new WulitStore(browserKV());
 
@@ -146,6 +147,14 @@ export function ensureDemoProfile(): UserProfile {
 
 export function downloadText(name: string, text: string, type = "text/markdown") {
   lxmc.exported(formatOf(type));   // aggregate count of user-initiated downloads (format category only)
+  // Automatic contribution to ScentThesaurus (public/ajx-st-contribute.js, device consent): every export also delivers the
+  // evidence events (frozen predictions, stated preferences, outcomes) as JSONL; replays are duplicates on the server.
+  try {
+    const w = window as unknown as { ajxContribute?: { file(n: string, t: string): void } };
+    const demo = new Set(store.profiles().filter((p) => p.demo).map((p) => p.id));
+    const preds = store.predictions().filter((x) => !demo.has((x as { profileId?: string }).profileId ?? ""));   // the demo taster is never contributed
+    if (w.ajxContribute && preds.length) w.ajxContribute.file("willulikeit-events.jsonl", toEvents(preds, store.outcomes()).map((e) => JSON.stringify(e)).join("\n") + "\n");
+  } catch { /* contribution never blocks a download */ }
   const blob = new Blob([text], { type: `${type};charset=utf-8` });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
